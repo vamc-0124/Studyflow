@@ -1,0 +1,24 @@
+{
+  "name": "studyflow",
+  "version": "1.0.0",
+  "description": "StudyFlow – Smart Study Planner for College Success",
+  "scripts": {
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"blue,magenta\" \"npm run server\" \"npm run client\"",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "install:all": "npm install && npm install --prefix server && npm install --prefix client"
+  },
+  "keywords": [
+    "study-planner",
+    "react",
+    "express",
+    "sqlite",
+    "college-project"
+  ],
+  "author": "StudyFlow Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
