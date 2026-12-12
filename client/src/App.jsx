@@ -48,9 +48,7 @@ export default function App() {
         return true;
       }
       setApiOnline(false);
-      return false;git add .
-git commit -m "Fix Render backend URL"
-git push
+      return false
     } catch (err) {
       setApiOnline(false);
       return false;
