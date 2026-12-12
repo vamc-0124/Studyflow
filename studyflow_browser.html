@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow - Smart Study Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .tab-active { background: #4f46e5; color: #ffffff !important; }
+    .progress-bar-fill { transition: width 0.4s ease; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Header / Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight text-slate-900">Study<span class="text-indigo-600">Flow</span></span>
+          <span class="block text-xs font-medium text-slate-500">Smart Study Planner</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 overflow-x-auto text-sm font-semibold">
+        <button id="tab-btn-dashboard" onclick="switchTab('dashboard')" class="tab-btn tab-active px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+          <span>📊</span> Dashboard
+        </button>
+        <button id="tab-btn-subjects" onclick="switchTab('subjects')" class="tab-btn text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+          <span>📚</span> Subjects
+        </button>
+        <button id="tab-btn-planner" onclick="switchTab('planner')" class="tab-btn text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+          <span>⚡</span> Smart Planner
+        </button>
+        <button id="tab-btn-tasks" onclick="switchTab('tasks')" class="tab-btn text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+          <span>✅</span> Tasks
+        </button>
+        <button id="tab-btn-progress" onclick="switchTab('progress')" class="tab-btn text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg transition-colors flex items-center gap-2">
+          <span>📈</span> Progress
+        </button>
+      </nav>
+
+      <!-- Quick Action -->
+      <button onclick="openSubjectModal()" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-semibold text-sm px-4 py-2 rounded-lg transition border border-indigo-200 flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        New Subject
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <div id="view-dashboard" class="space-y-8">
+      <!-- Welcome Hero -->
+      <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-purple-900 text-white rounded-2xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-indigo-200 text-xs font-semibold uppercase tracking-wider mb-3">
+            <span>✨</span> College Mini Project Edition
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">Welcome to StudyFlow Planner! 👋</h1>
+          <p class="text-indigo-200 text-sm sm:text-base leading-relaxed">
+            Your personalized study command center. Manage courses, track syllabus milestones, and let our explainable rule-based algorithm prioritize your study schedule.
+          </p>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-400 transition" onclick="switchTab('subjects')">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Subjects</span>
+          <div id="stat-total-subjects" class="text-2xl font-black text-slate-900 mt-1">0</div>
+          <span class="text-xs text-indigo-600 font-medium">Courses enrolled</span>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-400 transition" onclick="switchTab('tasks')">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tasks</span>
+          <div id="stat-total-tasks" class="text-2xl font-black text-slate-900 mt-1">0</div>
+          <span class="text-xs text-slate-500 font-medium">Action items</span>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-400 transition" onclick="switchTab('tasks')">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Completed</span>
+          <div id="stat-completed-tasks" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+          <span id="stat-completed-rate" class="text-xs text-emerald-600 font-bold">0% finished</span>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-400 transition" onclick="switchTab('tasks')">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Pending</span>
+          <div id="stat-pending-tasks" class="text-2xl font-black text-amber-600 mt-1">0</div>
+          <span class="text-xs text-amber-600 font-medium">To be done</span>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-400 transition" onclick="switchTab('subjects')">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nearest Exam</span>
+          <div id="stat-nearest-days" class="text-lg font-black text-rose-600 mt-1 truncate">None</div>
+          <span id="stat-nearest-name" class="text-xs text-slate-500 font-medium truncate block">All caught up</span>
+        </div>
+        <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm cursor-pointer hover:border-indigo-400 transition" onclick="switchTab('progress')">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Avg Syllabus</span>
+          <div id="stat-avg-syllabus" class="text-2xl font-black text-indigo-600 mt-1">0%</div>
+          <div class="w-full bg-slate-200 h-1.5 rounded-full mt-2 overflow-hidden">
+            <div id="stat-avg-syllabus-bar" class="bg-indigo-600 h-full rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Recommendation Spotlight -->
+      <div id="dashboard-spotlight" class="bg-gradient-to-r from-purple-50 via-indigo-50 to-blue-50 border-2 border-purple-300 rounded-2xl p-6 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <!-- Content inserted dynamically -->
+      </div>
+
+      <!-- Dual Grid: Upcoming Exams & Pending Tasks -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Upcoming Exams -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span>📅</span> Upcoming Exams
+            </h2>
+            <button onclick="switchTab('subjects')" class="text-xs font-semibold text-indigo-600 hover:underline">View All Courses</button>
+          </div>
+          <div id="dashboard-exams-list" class="space-y-3">
+            <!-- List inserted dynamically -->
+          </div>
+        </div>
+
+        <!-- Pending Tasks Checklist -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <span>📝</span> Immediate Action Items
+            </h2>
+            <button onclick="switchTab('tasks')" class="text-xs font-semibold text-indigo-600 hover:underline">Manage Tasks</button>
+          </div>
+          <div id="dashboard-tasks-list" class="space-y-2.5">
+            <!-- List inserted dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: SUBJECTS ==================== -->
+    <div id="view-subjects" class="space-y-6 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Academic Subjects</h2>
+          <p class="text-sm text-slate-500">Add courses, set syllabus progress, and track exam timelines.</p>
+        </div>
+        <button onclick="openSubjectModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 self-start sm:self-auto">
+          <span>+</span> Add New Subject
+        </button>
+      </div>
+
+      <!-- Filters & Search -->
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <input 
+          id="subject-search-input" 
+          type="text" 
+          placeholder="Search subjects..." 
+          oninput="renderSubjects()" 
+          class="px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64"
+        />
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg text-xs font-semibold text-slate-600">
+          <button onclick="setSubjectFilter('All')" class="subj-filter-pill px-3 py-1.5 rounded-md bg-white shadow-sm text-indigo-600 font-bold" data-diff="All">All</button>
+          <button onclick="setSubjectFilter('Easy')" class="subj-filter-pill px-3 py-1.5 rounded-md hover:text-slate-900" data-diff="Easy">Easy</button>
+          <button onclick="setSubjectFilter('Medium')" class="subj-filter-pill px-3 py-1.5 rounded-md hover:text-slate-900" data-diff="Medium">Medium</button>
+          <button onclick="setSubjectFilter('Hard')" class="subj-filter-pill px-3 py-1.5 rounded-md hover:text-slate-900" data-diff="Hard">Hard</button>
+        </div>
+      </div>
+
+      <!-- Subjects Cards Grid -->
+      <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: SMART PLANNER ==================== -->
+    <div id="view-planner" class="space-y-8 hidden">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider mb-2">
+          <span>🧠</span> Rule-Based Prioritization Engine
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Smart Study Recommendations</h2>
+        <p class="text-sm text-slate-500">Deterministic prioritization balancing upcoming exam dates, course difficulty, and syllabus gaps.</p>
+      </div>
+
+      <!-- Top Recommendation Hero Card -->
+      <div id="planner-hero-card" class="bg-gradient-to-tr from-indigo-900 via-indigo-800 to-purple-900 text-white rounded-2xl p-6 sm:p-8 shadow-xl border border-white/10">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- Full Ranked Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-hidden">
+        <h3 class="text-lg font-bold text-slate-900 mb-1">Complete Subject Priority Ranking</h3>
+        <p class="text-xs text-slate-500 mb-4">Ranked in order of immediate study urgency.</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Rank</th>
+                <th class="py-3 px-4">Subject</th>
+                <th class="py-3 px-4">Difficulty</th>
+                <th class="py-3 px-4">Exam In</th>
+                <th class="py-3 px-4">Syllabus Progress</th>
+                <th class="py-3 px-4">Priority Level</th>
+                <th class="py-3 px-4">Suggested Duration</th>
+              </tr>
+            </thead>
+            <tbody id="planner-table-body" class="divide-y divide-slate-100">
+              <!-- Rows injected dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Viva Explanation Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold">💡</div>
+          <div>
+            <h4 class="font-bold text-slate-900">How the Prioritization Formula Works (Viva Explanation)</h4>
+            <p class="text-xs text-slate-500">Explain this rule-based heuristic to your examiners</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-slate-600">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-slate-800 block mb-1">1. Urgency (Days Remaining)</span>
+            Exams in ≤ 2 days get 48-50 points. As the exam date gets closer, urgency increases exponentially.
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-slate-800 block mb-1">2. Complexity (Difficulty)</span>
+            Hard subjects receive +30 pts, Medium +20 pts, Easy +10 pts to reflect cognitive load.
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-slate-800 block mb-1">3. Syllabus Gap</span>
+            Remaining unstudied syllabus (100% - Completion) contributes up to 30 priority points.
+          </div>
+        </div>
+        <div class="bg-slate-900 text-cyan-300 font-mono text-xs p-3 rounded-lg overflow-x-auto">
+          Priority Score = Urgency_Points(Days) + Difficulty_Points(Easy|Med|Hard) + Syllabus_Gap(100 - Completion) + TaskBonus
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: TASKS ==================== -->
+    <div id="view-tasks" class="space-y-6 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Study Task Management</h2>
+          <p class="text-sm text-slate-500">Break down your syllabus into focused daily study goals.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span id="task-badge-pending" class="px-3 py-1.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-lg">0 Pending</span>
+          <span id="task-badge-completed" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg">0 Completed</span>
+        </div>
+      </div>
+
+      <!-- Add Task Card -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+          <span>➕</span> Add New Study Task
+        </h3>
+        <form onsubmit="handleAddTask(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="lg:col-span-2">
+            <input id="task-title-input" type="text" placeholder="Task description (e.g. Practice Linked List code)..." required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <select id="task-subject-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+              <option value="">General / No Subject</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition">
+              Add Task
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Task Filters -->
+      <div class="flex items-center justify-between gap-4 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex-wrap text-sm">
+        <div class="flex items-center gap-1.5 font-semibold text-xs text-slate-600">
+          <button onclick="setTaskStatusFilter('all')" class="task-filter-btn px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold" data-status="all">All</button>
+          <button onclick="setTaskStatusFilter('pending')" class="task-filter-btn px-3 py-1.5 rounded-lg hover:text-slate-900" data-status="pending">Pending</button>
+          <button onclick="setTaskStatusFilter('completed')" class="task-filter-btn px-3 py-1.5 rounded-lg hover:text-slate-900" data-status="completed">Completed</button>
+        </div>
+        <select id="task-filter-subject-dropdown" onchange="renderTasks()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium focus:outline-none bg-white">
+          <option value="all">Filter by: All Subjects</option>
+        </select>
+      </div>
+
+      <!-- Task List Items -->
+      <div id="tasks-list-container" class="space-y-2.5">
+        <!-- Injected dynamically -->
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: PROGRESS ==================== -->
+    <div id="view-progress" class="space-y-8 hidden">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Academic Analytics & Progress</h2>
+        <p class="text-sm text-slate-500">Visual comparison of course progress, task completion velocity, and readiness index.</p>
+      </div>
+
+      <!-- Metric Highlights -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-2xl font-black">📈</div>
+          <div>
+            <span class="text-xs uppercase font-bold text-slate-400">Syllabus Coverage</span>
+            <div id="progress-kpi-syllabus" class="text-3xl font-black text-slate-900">0%</div>
+            <span class="text-xs text-slate-500">Average across courses</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl font-black">🎯</div>
+          <div>
+            <span class="text-xs uppercase font-bold text-slate-400">Task Velocity</span>
+            <div id="progress-kpi-tasks" class="text-3xl font-black text-slate-900">0%</div>
+            <span id="progress-kpi-tasks-sub" class="text-xs text-slate-500">0 of 0 tasks done</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl font-black">🏆</div>
+          <div>
+            <span class="text-xs uppercase font-bold text-slate-400">Readiness Score</span>
+            <div id="progress-kpi-readiness" class="text-3xl font-black text-slate-900">0/100</div>
+            <span id="progress-kpi-readiness-label" class="text-xs text-indigo-600 font-bold">Calculating...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Syllabus Bar Chart -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-1">Syllabus Progress by Subject</h3>
+          <p class="text-xs text-slate-500 mb-6">Target benchmark is 75% for exam confidence</p>
+          <div id="progress-bars-container" class="space-y-4">
+            <!-- Bars injected dynamically -->
+          </div>
+        </div>
+
+        <!-- Task Velocity Donut/Summary -->
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col items-center justify-center text-center">
+          <h3 class="text-base font-bold text-slate-900 mb-1 self-start">Study Velocity Ratio</h3>
+          <p class="text-xs text-slate-500 mb-6 self-start">Completed vs Pending Tasks Distribution</p>
+          <div class="relative w-44 h-44 mb-6">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 160 160">
+              <circle cx="80" cy="80" r="64" stroke="#f1f5f9" stroke-width="16" fill="none" />
+              <circle id="progress-donut-circle" cx="80" cy="80" r="64" stroke="#4f46e5" stroke-width="16" stroke-dasharray="402" stroke-dashoffset="402" stroke-linecap="round" fill="none" class="transition-all duration-700" />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="donut-pct-text" class="text-3xl font-extrabold text-slate-900">0%</span>
+              <span class="text-xs uppercase font-bold text-slate-400">Complete</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 w-full text-left">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs text-slate-500 block">Completed Tasks</span>
+              <span id="donut-done-count" class="text-lg font-bold text-indigo-600">0</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-xs text-slate-500 block">Pending Tasks</span>
+              <span id="donut-pending-count" class="text-lg font-bold text-amber-600">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal for Adding / Editing Subjects -->
+  <div id="subject-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-bold text-slate-900">Add Subject</h3>
+        <button onclick="closeSubjectModal()" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+      </div>
+      <form onsubmit="handleSaveSubject(event)" class="p-6 space-y-4">
+        <input type="hidden" id="modal-subject-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Subject Name *</label>
+          <input id="modal-name" type="text" required placeholder="e.g. Operating Systems" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Exam Date *</label>
+          <input id="modal-date" type="date" required class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Difficulty *</label>
+          <select id="modal-difficulty" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white">
+            <option value="Easy">Easy (Light revision)</option>
+            <option value="Medium" selected>Medium (Standard)</option>
+            <option value="Hard">Hard (High complexity)</option>
+          </select>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs font-bold text-slate-700 uppercase mb-1">
+            <span>Syllabus Covered</span>
+            <span id="modal-syllabus-display" class="text-indigo-600">0%</span>
+          </div>
+          <input id="modal-syllabus" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('modal-syllabus-display').innerText = this.value + '%'" class="w-full accent-indigo-600" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+          <button type="button" onclick="closeSubjectModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+    StudyFlow &bull; Full-Stack College Mini Project &bull; Built with React, Express, &amp; SQLite
+  </footer>
+
+  <!-- App Script (Offline Reactive State Engine) -->
+  <script>
+    // Initial State Seed
+    const defaultSubjects = [
+      { id: 1, name: "Data Structures & Algorithms", exam_date: getOffsetDate(4), difficulty: "Hard", syllabus_completion: 45 },
+      { id: 2, name: "Operating Systems", exam_date: getOffsetDate(10), difficulty: "Medium", syllabus_completion: 70 },
+      { id: 3, name: "Computer Networks", exam_date: getOffsetDate(18), difficulty: "Easy", syllabus_completion: 85 }
+    ];
+
+    const defaultTasks = [
+      { id: 1, subject_id: 1, title: "Practice Binary Search Tree traversals", due_date: getOffsetDate(2), completed: 0 },
+      { id: 2, subject_id: 1, title: "Solve Dynamic Programming knapsack problem", due_date: getOffsetDate(3), completed: 0 },
+      { id: 3, subject_id: 1, title: "Review Array and Linked List basics", due_date: getOffsetDate(1), completed: 1 },
+      { id: 4, subject_id: 2, title: "Read CPU Scheduling algorithms chapter", due_date: getOffsetDate(5), completed: 1 },
+      { id: 5, subject_id: 2, title: "Prepare notes on Virtual Memory & Paging", due_date: getOffsetDate(7), completed: 0 },
+      { id: 6, subject_id: 3, title: "Revise OSI 7-layer model and TCP/IP", due_date: getOffsetDate(12), completed: 1 }
+    ];
+
+    function getOffsetDate(daysAhead) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysAhead);
+      return d.toISOString().split('T')[0];
+    }
+
+    // State
+    let subjects = JSON.parse(localStorage.getItem('studyflow_subjects')) || defaultSubjects;
+    let tasks = JSON.parse(localStorage.getItem('studyflow_tasks')) || defaultTasks;
+    let currentFilterDiff = 'All';
+    let currentTaskStatus = 'all';
+
+    function saveState() {
+      localStorage.setItem('studyflow_subjects', JSON.stringify(subjects));
+      localStorage.setItem('studyflow_tasks', JSON.stringify(tasks));
+      updateAllViews();
+    }
+
+    // Days Calculator
+    function getDaysDiff(dateStr) {
+      if (!dateStr) return 0;
+      const target = new Date(dateStr);
+      const today = new Date();
+      target.setHours(0,0,0,0);
+      today.setHours(0,0,0,0);
+      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDaysText(days) {
+      if (days < 0) return Math.abs(days) + 'd ago';
+      if (days === 0) return 'Today!';
+      if (days === 1) return 'Tomorrow';
+      return 'In ' + days + ' days';
+    }
+
+    // Smart Planner Algorithm
+    function evaluatePriority(subject) {
+      const days = getDaysDiff(subject.exam_date);
+      const gap = Math.max(0, 100 - Number(subject.syllabus_completion));
+      
+      let daysScore = days <= 0 ? 50 : days <= 2 ? 48 : days <= 5 ? 40 : days <= 10 ? 30 : 15;
+      let diffScore = subject.difficulty === 'Hard' ? 30 : subject.difficulty === 'Medium' ? 20 : 10;
+      let gapScore = Math.round((gap / 100) * 30);
+
+      const pendingCount = tasks.filter(t => t.subject_id === subject.id && !t.completed).length;
+      const totalScore = daysScore + diffScore + gapScore + Math.min(10, pendingCount * 3);
+
+      let level = 'Low', color = 'emerald', duration = '45 Minutes';
+      if (totalScore >= 75) { level = 'Critical'; color = 'rose'; duration = '2.5 - 3.0 Hours'; }
+      else if (totalScore >= 55) { level = 'High'; color = 'amber'; duration = '2.0 Hours'; }
+      else if (totalScore >= 35) { level = 'Medium'; color = 'indigo'; duration = '1.0 - 1.5 Hours'; }
+
+      let reason = (days <= 4 ? `Exam is in ${days} days! ` : `Exam approaching in ${days} days. `) +
+                   `Rated ${subject.difficulty} difficulty with ${gap}% syllabus left.`;
+
+      return { ...subject, daysRemaining: days, totalScore, level, color, duration, reason, pendingCount };
+    }
+
+    function getRankedRecommendations() {
+      return subjects.map(evaluatePriority).sort((a,b) => b.totalScore - a.totalScore);
+    }
+
+    // Tab Switching
+    function switchTab(tabId) {
+      ['dashboard', 'subjects', 'planner', 'tasks', 'progress'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        const btn = document.getElementById('tab-btn-' + t);
+        btn.classList.remove('tab-active');
+        btn.classList.add('text-slate-600');
+      });
+
+      document.getElementById('view-' + tabId).classList.remove('hidden');
+      const activeBtn = document.getElementById('tab-btn-' + tabId);
+      activeBtn.classList.add('tab-active');
+      activeBtn.classList.remove('text-slate-600');
+    }
+
+    // Render Dashboard
+    function renderDashboard() {
+      const completedCount = tasks.filter(t => t.completed).length;
+      const pendingCount = tasks.length - completedCount;
+      const completionRate = tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0;
+      const avgSyllabus = subjects.length ? Math.round(subjects.reduce((sum, s) => sum + Number(s.syllabus_completion), 0) / subjects.length) : 0;
+
+      document.getElementById('stat-total-subjects').innerText = subjects.length;
+      document.getElementById('stat-total-tasks').innerText = tasks.length;
+      document.getElementById('stat-completed-tasks').innerText = completedCount;
+      document.getElementById('stat-completed-rate').innerText = completionRate + '% finished';
+      document.getElementById('stat-pending-tasks').innerText = pendingCount;
+      document.getElementById('stat-avg-syllabus').innerText = avgSyllabus + '%';
+      document.getElementById('stat-avg-syllabus-bar').style.width = avgSyllabus + '%';
+
+      // Upcoming exams
+      const sortedExams = [...subjects].sort((a,b) => getDaysDiff(a.exam_date) - getDaysDiff(b.exam_date)).filter(s => getDaysDiff(s.exam_date) >= 0);
+      if (sortedExams.length) {
+        document.getElementById('stat-nearest-days').innerText = formatDaysText(getDaysDiff(sortedExams[0].exam_date));
+        document.getElementById('stat-nearest-name').innerText = sortedExams[0].name;
+      } else {
+        document.getElementById('stat-nearest-days').innerText = 'None';
+        document.getElementById('stat-nearest-name').innerText = 'All caught up';
+      }
+
+      // Spotlight
+      const ranked = getRankedRecommendations();
+      const spotlightEl = document.getElementById('dashboard-spotlight');
+      if (ranked.length) {
+        const top = ranked[0];
+        spotlightEl.innerHTML = `
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-200 text-purple-900 uppercase">⚡ Smart Study Recommendation</span>
+            <h3 class="text-xl font-black text-slate-900">Study Next: <span class="text-indigo-600">${top.name}</span></h3>
+            <p class="text-sm text-slate-600">${top.reason}</p>
+            <div class="flex flex-wrap gap-2 text-xs font-semibold text-slate-600 pt-1">
+              <span class="px-2.5 py-1 bg-white rounded-lg border border-slate-200">${top.difficulty} Difficulty</span>
+              <span class="px-2.5 py-1 bg-white rounded-lg border border-slate-200">Exam: ${formatDaysText(top.daysRemaining)}</span>
+              <span class="px-2.5 py-1 bg-white rounded-lg border border-slate-200 text-indigo-700">Target Study: ${top.duration}</span>
+            </div>
+          </div>
+          <button onclick="switchTab('planner')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md transition self-start md:self-auto shrink-0">
+            View Full Study Plan &rarr;
+          </button>
+        `;
+      } else {
+        spotlightEl.innerHTML = `<p class="text-sm text-slate-500">Add courses to activate the recommendation engine.</p>`;
+      }
+
+      // Dashboard Exams list
+      const examsListEl = document.getElementById('dashboard-exams-list');
+      examsListEl.innerHTML = sortedExams.slice(0, 4).map(s => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div>
+            <span class="font-bold text-sm text-slate-900 block truncate">${s.name}</span>
+            <span class="text-xs text-slate-500">${s.exam_date}</span>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${getDaysDiff(s.exam_date) <= 3 ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-700'}">
+            ${formatDaysText(getDaysDiff(s.exam_date))}
+          </span>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400 py-4 text-center">No upcoming exams</p>';
+
+      // Dashboard Tasks list
+      const tasksListEl = document.getElementById('dashboard-tasks-list');
+      const pendingTasks = tasks.filter(t => !t.completed).slice(0, 5);
+      tasksListEl.innerHTML = pendingTasks.map(t => {
+        const subj = subjects.find(s => s.id === t.subject_id);
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100 hover:bg-slate-100 transition">
+            <button onclick="toggleTask(${t.id})" class="w-5 h-5 rounded border-2 border-slate-300 hover:border-indigo-600 flex items-center justify-center shrink-0"></button>
+            <div class="flex-1 min-w-0">
+              <span class="text-sm font-semibold text-slate-800 block truncate">${t.title}</span>
+              ${subj ? `<span class="text-xs text-indigo-600 font-medium">${subj.name}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-emerald-600 font-bold py-4 text-center">🎉 All pending tasks completed!</p>';
+    }
+
+    // Render Subjects
+    function renderSubjects() {
+      const search = (document.getElementById('subject-search-input').value || '').toLowerCase();
+      const filtered = subjects.filter(s => {
+        const matchSearch = s.name.toLowerCase().includes(search);
+        const matchDiff = currentFilterDiff === 'All' || s.difficulty === currentFilterDiff;
+        return matchSearch && matchDiff;
+      });
+
+      const grid = document.getElementById('subjects-grid');
+      grid.innerHTML = filtered.map(s => {
+        const days = getDaysDiff(s.exam_date);
+        const diffColor = s.difficulty === 'Hard' ? 'bg-rose-50 text-rose-700 border-rose-200' : s.difficulty === 'Medium' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <h3 class="font-bold text-slate-900 text-base leading-snug">${s.name}</h3>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${diffColor}">${s.difficulty}</span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-500 bg-slate-50 p-2.5 rounded-xl border border-slate-100 mb-4">
+                <span>📅 Exam: ${s.exam_date}</span>
+                <span class="font-bold ${days <= 3 ? 'text-rose-600' : 'text-slate-700'}">${formatDaysText(days)}</span>
+              </div>
+              <div class="space-y-1.5 mb-4">
+                <div class="flex justify-between text-xs font-bold text-slate-600">
+                  <span>Syllabus Covered</span>
+                  <span class="text-indigo-600">${s.syllabus_completion}%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div class="bg-indigo-600 h-full rounded-full progress-bar-fill" style="width: ${s.syllabus_completion}%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <button onclick="editSubject(${s.id})" class="text-xs font-semibold text-slate-600 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg hover:bg-slate-100">Edit</button>
+              <button onclick="deleteSubject(${s.id})" class="text-xs font-semibold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg hover:bg-rose-50">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full py-8 text-center text-slate-400">No subjects found.</div>';
+    }
+
+    function setSubjectFilter(diff) {
+      currentFilterDiff = diff;
+      document.querySelectorAll('.subj-filter-pill').forEach(btn => {
+        if (btn.dataset.diff === diff) {
+          btn.className = 'subj-filter-pill px-3 py-1.5 rounded-md bg-white shadow-sm text-indigo-600 font-bold';
+        } else {
+          btn.className = 'subj-filter-pill px-3 py-1.5 rounded-md hover:text-slate-900';
+        }
+      });
+      renderSubjects();
+    }
+
+    // Render Planner
+    function renderPlanner() {
+      const ranked = getRankedRecommendations();
+      const hero = document.getElementById('planner-hero-card');
+      const tableBody = document.getElementById('planner-table-body');
+
+      if (ranked.length) {
+        const top = ranked[0];
+        hero.innerHTML = `
+          <div class="flex items-center justify-between mb-4">
+            <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold uppercase tracking-wider">🔥 #1 Top Study Priority Today</span>
+            <span class="text-xs font-extrabold uppercase px-3 py-1 rounded-full bg-white/20">${top.level} Priority</span>
+          </div>
+          <h3 class="text-2xl sm:text-3xl font-black mb-2">${top.name}</h3>
+          <p class="text-indigo-100 text-sm max-w-2xl mb-6"><strong>Why first:</strong> ${top.reason}</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-white/10 p-4 rounded-xl border border-white/10">
+            <div><span class="text-indigo-300 block">Exam In</span><strong class="text-sm font-bold">${formatDaysText(top.daysRemaining)}</strong></div>
+            <div><span class="text-indigo-300 block">Difficulty</span><strong class="text-sm font-bold">${top.difficulty}</strong></div>
+            <div><span class="text-indigo-300 block">Syllabus Covered</span><strong class="text-sm font-bold">${top.syllabus_completion}%</strong></div>
+            <div><span class="text-indigo-300 block">Target Study</span><strong class="text-sm font-bold text-cyan-300">${top.duration}</strong></div>
+          </div>
+        `;
+
+        tableBody.innerHTML = ranked.map((s, idx) => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 font-bold text-slate-400">#${idx + 1}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${s.name}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold ${s.difficulty === 'Hard' ? 'bg-rose-100 text-rose-700' : s.difficulty === 'Medium' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">${s.difficulty}</span></td>
+            <td class="py-3 px-4 text-xs font-semibold">${formatDaysText(s.daysRemaining)}</td>
+            <td class="py-3 px-4 text-xs font-bold text-slate-700">${s.syllabus_completion}%</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold ${s.level === 'Critical' ? 'bg-rose-100 text-rose-700' : s.level === 'High' ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}">${s.level}</span></td>
+            <td class="py-3 px-4 font-bold text-indigo-600 text-xs">${s.duration}</td>
+          </tr>
+        `).join('');
+      } else {
+        hero.innerHTML = `<p class="text-sm text-indigo-200">Please add subjects to view planner ranking.</p>`;
+        tableBody.innerHTML = '';
+      }
+    }
+
+    // Render Tasks
+    function renderTasks() {
+      const subjectDropdown = document.getElementById('task-filter-subject-dropdown');
+      const selectedSubj = subjectDropdown.value;
+
+      const filtered = tasks.filter(t => {
+        const matchStatus = currentTaskStatus === 'all' || (currentTaskStatus === 'completed' ? t.completed : !t.completed);
+        const matchSubj = selectedSubj === 'all' || String(t.subject_id) === selectedSubj;
+        return matchStatus && matchSubj;
+      });
+
+      const listContainer = document.getElementById('tasks-list-container');
+      listContainer.innerHTML = filtered.map(t => {
+        const subj = subjects.find(s => s.id === t.subject_id);
+        return `
+          <div class="flex items-center gap-3.5 p-3.5 bg-white rounded-xl border border-slate-200 shadow-sm ${t.completed ? 'opacity-70 bg-slate-50' : ''}">
+            <button onclick="toggleTask(${t.id})" class="w-6 h-6 rounded-lg border-2 ${t.completed ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300 hover:border-indigo-600'} flex items-center justify-center shrink-0">
+              ${t.completed ? '✓' : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <span class="text-sm font-semibold text-slate-900 block truncate ${t.completed ? 'line-through text-slate-400' : ''}">${t.title}</span>
+              <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                ${subj ? `<span class="text-indigo-600 font-semibold">${subj.name}</span>` : ''}
+                ${t.due_date ? `<span>Due: ${t.due_date}</span>` : ''}
+              </div>
+            </div>
+            <button onclick="deleteTask(${t.id})" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg text-sm font-bold">&times;</button>
+          </div>
+        `;
+      }).join('') || '<div class="py-8 text-center text-slate-400">No tasks found.</div>';
+
+      const completedCount = tasks.filter(t => t.completed).length;
+      document.getElementById('task-badge-pending').innerText = (tasks.length - completedCount) + ' Pending';
+      document.getElementById('task-badge-completed').innerText = completedCount + ' Completed';
+    }
+
+    function setTaskStatusFilter(status) {
+      currentTaskStatus = status;
+      document.querySelectorAll('.task-filter-btn').forEach(btn => {
+        if (btn.dataset.status === status) {
+          btn.className = 'task-filter-btn px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold';
+        } else {
+          btn.className = 'task-filter-btn px-3 py-1.5 rounded-lg hover:text-slate-900';
+        }
+      });
+      renderTasks();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, completed: t.completed ? 0 : 1 } : t);
+      saveState();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveState();
+    }
+
+    function handleAddTask(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('task-title-input');
+      const subjectSelect = document.getElementById('task-subject-select');
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const newTask = {
+        id: Date.now(),
+        title,
+        subject_id: subjectSelect.value ? Number(subjectSelect.value) : null,
+        due_date: getOffsetDate(3),
+        completed: 0
+      };
+
+      tasks.unshift(newTask);
+      titleInput.value = '';
+      saveState();
+    }
+
+    // Render Progress Analytics
+    function renderProgress() {
+      const avgSyllabus = subjects.length ? Math.round(subjects.reduce((sum, s) => sum + Number(s.syllabus_completion), 0) / subjects.length) : 0;
+      const completedTasks = tasks.filter(t => t.completed).length;
+      const taskRate = tasks.length ? Math.round((completedTasks / tasks.length) * 100) : 0;
+      const readiness = Math.round(avgSyllabus * 0.6 + taskRate * 0.4);
+
+      document.getElementById('progress-kpi-syllabus').innerText = avgSyllabus + '%';
+      document.getElementById('progress-kpi-tasks').innerText = taskRate + '%';
+      document.getElementById('progress-kpi-tasks-sub').innerText = `${completedTasks} of ${tasks.length} tasks done`;
+      document.getElementById('progress-kpi-readiness').innerText = readiness + '/100';
+      document.getElementById('progress-kpi-readiness-label').innerText = readiness >= 75 ? '🌟 Well Prepared' : readiness >= 50 ? '⚡ Moderate Readiness' : '⚠️ Needs Focus';
+
+      // Syllabus Bar Chart
+      const barsContainer = document.getElementById('progress-bars-container');
+      barsContainer.innerHTML = subjects.map(s => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold text-slate-700">
+            <span>${s.name}</span>
+            <span>${s.syllabus_completion}%</span>
+          </div>
+          <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden relative">
+            <div class="bg-indigo-600 h-full rounded-full" style="width: ${s.syllabus_completion}%"></div>
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-slate-400">No courses available.</p>';
+
+      // Donut
+      const circumference = 402;
+      const offset = circumference - (taskRate / 100) * circumference;
+      document.getElementById('progress-donut-circle').style.strokeDashoffset = offset;
+      document.getElementById('donut-pct-text').innerText = taskRate + '%';
+      document.getElementById('donut-done-count').innerText = completedTasks;
+      document.getElementById('donut-pending-count').innerText = tasks.length - completedTasks;
+    }
+
+    // Modal Operations
+    function openSubjectModal() {
+      document.getElementById('modal-title').innerText = 'Add Subject';
+      document.getElementById('modal-subject-id').value = '';
+      document.getElementById('modal-name').value = '';
+      document.getElementById('modal-date').value = getOffsetDate(7);
+      document.getElementById('modal-difficulty').value = 'Medium';
+      document.getElementById('modal-syllabus').value = 0;
+      document.getElementById('modal-syllabus-display').innerText = '0%';
+      document.getElementById('subject-modal').classList.remove('hidden');
+    }
+
+    function editSubject(id) {
+      const s = subjects.find(sub => sub.id === id);
+      if (!s) return;
+      document.getElementById('modal-title').innerText = 'Edit Subject';
+      document.getElementById('modal-subject-id').value = s.id;
+      document.getElementById('modal-name').value = s.name;
+      document.getElementById('modal-date').value = s.exam_date;
+      document.getElementById('modal-difficulty').value = s.difficulty;
+      document.getElementById('modal-syllabus').value = s.syllabus_completion;
+      document.getElementById('modal-syllabus-display').innerText = s.syllabus_completion + '%';
+      document.getElementById('subject-modal').classList.remove('hidden');
+    }
+
+    function closeSubjectModal() {
+      document.getElementById('subject-modal').classList.add('hidden');
+    }
+
+    function handleSaveSubject(e) {
+      e.preventDefault();
+      const id = document.getElementById('modal-subject-id').value;
+      const name = document.getElementById('modal-name').value.trim();
+      const exam_date = document.getElementById('modal-date').value;
+      const difficulty = document.getElementById('modal-difficulty').value;
+      const syllabus_completion = Number(document.getElementById('modal-syllabus').value);
+
+      if (id) {
+        subjects = subjects.map(s => s.id === Number(id) ? { ...s, name, exam_date, difficulty, syllabus_completion } : s);
+      } else {
+        subjects.push({ id: Date.now(), name, exam_date, difficulty, syllabus_completion });
+      }
+
+      closeSubjectModal();
+      saveState();
+    }
+
+    function deleteSubject(id) {
+      if (!confirm('Are you sure you want to delete this subject?')) return;
+      subjects = subjects.filter(s => s.id !== id);
+      saveState();
+    }
+
+    function populateDropdowns() {
+      const taskSelect = document.getElementById('task-subject-select');
+      const filterSelect = document.getElementById('task-filter-subject-dropdown');
+
+      const options = subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      taskSelect.innerHTML = '<option value="">General / No Subject</option>' + options;
+      filterSelect.innerHTML = '<option value="all">Filter by: All Subjects</option>' + options;
+    }
+
+    function updateAllViews() {
+      populateDropdowns();
+      renderDashboard();
+      renderSubjects();
+      renderPlanner();
+      renderTasks();
+      renderProgress();
+    }
+
+    // Initialize
+    updateAllViews();
+  </script>
+</body>
+</html>

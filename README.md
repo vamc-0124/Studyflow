@@ -133,7 +133,7 @@ npm run dev
 ```
 
 The terminal will launch:
-- **Backend API:** `http://localhost:5000`
+- **Backend API:** `https://studyflow-1ewd.onrender.com
 - **Frontend App:** `http://localhost:5173`
 
 Open your web browser and navigate to:
