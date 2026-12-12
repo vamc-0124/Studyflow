@@ -42,13 +42,15 @@ export default function App() {
   // Check Backend Health
   const checkHealth = useCallback(async () => {
     try {
-      const res = await fetch('/api/health');
+      const res = await fetch('https://studyflow-icwd.onrender.com/api/health');
       if (res.ok) {
         setApiOnline(true);
         return true;
       }
       setApiOnline(false);
-      return false;
+      return false;git add .
+git commit -m "Fix Render backend URL"
+git push
     } catch (err) {
       setApiOnline(false);
       return false;
@@ -58,19 +60,20 @@ export default function App() {
   // Fetch all Subjects from Backend
   const fetchSubjects = useCallback(async () => {
     try {
-      const res = await fetch('/api/subjects');
+      const res = await fetch('https://studyflow-icwd.onrender.com/api/subjects');
       if (!res.ok) throw new Error('Failed to load subjects');
       const data = await res.json();
       setSubjects(data);
     } catch (err) {
       console.error('Error fetching subjects:', err);
     }
+
   }, []);
 
   // Fetch all Tasks from Backend
   const fetchTasks = useCallback(async () => {
     try {
-      const res = await fetch('/api/tasks');
+      const res = await fetch('https://studyflow-icwd.onrender.com/api/tasks');
       if (!res.ok) throw new Error('Failed to load tasks');
       const data = await res.json();
       setTasks(data);
@@ -133,7 +136,7 @@ export default function App() {
       showToast(`Subject "${updated.name}" updated successfully!`, 'success');
     } else {
       // POST create
-      const res = await fetch('/api/subjects', {
+      const res = await fetch('https://studyflow-icwd.onrender.com/api/subjects', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData)
@@ -174,7 +177,7 @@ export default function App() {
 
   // Add task
   const handleAddTask = async (taskData) => {
-    const res = await fetch('/api/tasks', {
+    const res = await fetch('https://studyflow-icwd.onrender.com/api/tasks', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(taskData)
@@ -262,7 +265,7 @@ export default function App() {
         <div className="offline-banner">
           <WifiOff size={18} />
           <span>
-            Unable to connect to the StudyFlow server at <code>http://localhost:5000</code>. Please ensure the backend is running.
+            Unable to connect to the StudyFlow server at <code>//https://studyflow-icwd.onrender.com</code>. Please ensure the backend is running.
           </span>
           <button className="btn btn-outline btn-xs btn-white" onClick={loadInitialData}>
             <RefreshCw size={14} />
